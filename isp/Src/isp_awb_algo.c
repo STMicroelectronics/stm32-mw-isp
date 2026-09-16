@@ -44,12 +44,10 @@ static void ISP_AWB_ApplyInterpolatedProfile(uint32_t upProfId, uint32_t downPro
 static ISP_AWBAlgoTypeDef ISP_AWB_Config;
 static uint32_t ISP_AWB_rbRatio[ISP_AWB_COLORTEMP_REF];
 static uint32_t ISP_AWB_NbProfiles;
-static ISP_StatisticsTypeDef ISP_AWB_CurrStats;
 static uint32_t ISP_AWB_CurrTemp;
 static ISP_ColorConvTypeDef ISP_AWB_CurrColorConv;
 static ISP_ISPGainTypeDef ISP_AWB_CurrISPGain;
 static uint32_t rb_ratio_previous;
-static int error_previous;
 
 /* Global variables ----------------------------------------------------------*/
 /* Private functions ---------------------------------------------------------*/
@@ -181,14 +179,12 @@ ISP_StatusTypeDef ISP_AWB_Init(ISP_AWBAlgoTypeDef *pAWBAlgo)
   ISP_AWB_Config = *pAWBAlgo;
 
   /* Reset internal variables */
-  memset(&ISP_AWB_CurrStats, 0, sizeof(ISP_AWB_CurrStats));
   memset(ISP_AWB_rbRatio, 0, sizeof(ISP_AWB_rbRatio));
   ISP_AWB_CurrTemp = 0;
   ISP_AWB_CurrColorConv.enable = 0;
   ISP_AWB_CurrISPGain.enable = 0;
   ISP_AWB_NbProfiles = 0;
   rb_ratio_previous = 0;
-  error_previous = 0;
 
   /* Check that the R/G/B references are not 0 */
   for (profId = 0; profId < ISP_AWB_COLORTEMP_REF && ISP_AWB_Config.referenceColorTemp[profId] != 0; profId++)
@@ -250,15 +246,12 @@ ISP_StatusTypeDef ISP_AWB_Init(ISP_AWBAlgoTypeDef *pAWBAlgo)
 
   error = (int)(rb_ratio_target - rb_ratio_previous);
   rb_ratio = rb_ratio_previous + error / convSpeedGain;
-  error_previous = error;
 
   if (abs((int32_t)(rb_ratio_target - rb_ratio)) < 100)
   {
     rb_ratio = rb_ratio_target;
   }
   rb_ratio_previous = rb_ratio;
-
-  ISP_AWB_CurrStats = *pStats;
 
   ISP_AWB_SelectProfiles(rb_ratio, &exactProfId, &upProfId, &downProfId, &interpolRatio);
 

@@ -41,10 +41,6 @@
 #define MDB_TO_LINEAR(g)                    (pow(10, (double)(g) / 20000))
 
 /* Private macro -------------------------------------------------------------*/
-#ifndef MIN
-#define MIN(a,b) ((a)<(b)?(a):(b))
-#endif
-
 #ifndef MAX
 #define MAX(a,b) ((a)>(b)?(a):(b))
 #endif
